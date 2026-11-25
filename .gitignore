@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.streamlit/
+assets/models/
+output/*
+!output/.gitkeep
+.DS_Store
