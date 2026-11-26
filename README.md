@@ -9,13 +9,31 @@ MediaPipe, NumPy, Pillow and Streamlit. No GPU or paid API needed.
 > photos with both shoulders visible.
 
 ## Features
-- Photo upload (JPG / JPEG / PNG) with validation and preview
+- Photo upload (JPG / JPEG / PNG) with validation, a clear error for unsupported files, and preview
 - Webcam capture (browser camera, plus an OpenCV fallback button)
-- Shoulder detection with clear error messages when no person / shoulders are found
+- Shoulder detection, with clear messages when no person or shoulders are found
 - Four transparent T-shirts: black, white, red, blue (thumbnails in the sidebar)
 - Shirt size follows shoulder width (aspect ratio preserved) and tilts with the shoulder line
 - Size, up/down and tilt controls; optional display of detected shoulder points
-- Original vs. try-on side by side, Reset button, PNG / JPG download
+- Original and try-on side by side, Reset button, PNG / JPG download
+
+## Screenshots
+
+### Photo upload try-on
+![Upload try-on](screenshots/01_upload_tryon.png)
+
+### Webcam try-on
+![Webcam try-on](screenshots/02_webcam_tryon.png)
+
+### Downloaded result (PNG and JPG)
+![Downloaded PNG](screenshots/03_downloaded_result_png.png)
+![Downloaded JPG](screenshots/03_downloaded_result_jpg.jpg)
+
+### Error handling: no person detected
+![No person detected](screenshots/04_no_person.png)
+
+### Error handling: unsupported file
+![Unsupported file](screenshots/05_unsupported_file.png)
 
 ## Setup
 ```bash
@@ -28,7 +46,8 @@ source venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
-Use Python 3.10 or 3.11 (the versions the assignment recommends).
+Use Python 3.10 or 3.11 (the versions the assignment recommends). Developed and tested on
+Windows with Python 3.11.9.
 
 ### MediaPipe note
 Newer MediaPipe releases removed the classic `mp.solutions.pose` API. This project
@@ -40,6 +59,13 @@ either save the model manually (the app shows the URL and path) or install the c
 pip install mediapipe==0.10.14 "numpy<2" opencv-python==4.10.0.84
 ```
 
+## How to use
+1. Choose **Upload photo** or **Webcam** in Step 1.
+2. Pick a T-shirt in the sidebar.
+3. Check the try-on result in Step 2. Adjust **Size**, **Move up / down** and **Tilt** if needed.
+4. In Step 3, choose PNG or JPG and click **Download**.
+5. Click **Reset** to start again.
+
 ## Project structure
 ```
 VirtualFit-AI/
@@ -50,13 +76,15 @@ VirtualFit-AI/
 ├── .gitignore
 ├── assets/tshirts/         tshirt_black / white / red / blue .png (transparent)
 ├── modules/
+│   ├── __init__.py
 │   ├── camera.py           webcam capture + upload validation
 │   ├── pose_detection.py   MediaPipe Pose, shoulder landmarks, validation
 │   ├── garment.py          load / resize / rotate garments
 │   └── overlay.py          placement maths + alpha blending
 ├── scripts/generate_tshirts.py   regenerates the shirt PNGs
 ├── tests/test_virtualfit.py      automated tests
-├── output/  screenshots/
+├── output/                 generated files (kept with .gitkeep)
+└── screenshots/            screenshots used in this README
 ```
 
 ## How it works
@@ -76,11 +104,21 @@ adjust `SHOULDER_WIDTH_RATIO` and `ANCHOR_Y_RATIO` in `modules/garment.py`.
 
 ## Tests
 ```bash
-python -m unittest discover -s tests -v
+pip install pytest
+python -m pytest tests
 ```
-See `TEST_RESULTS.md` for results and the manual test checklist.
+Latest run on Windows, Python 3.11.9: **27 passed, 0 failed, 0 skipped.**
+See `TEST_RESULTS.md` for the full results of the nine assignment test cases (TC-01 to TC-09).
+
+## Limitations
+- 2D overlay only: no cloth deformation, body segmentation or arm/hand occlusion.
+- Works best with front-facing photos, good lighting and both shoulders visible.
+- Some of the original clothing may show at the collar and sleeves.
 
 ## Troubleshooting
-- **Camera does not open**: allow browser camera access; close other apps using the camera.
+- **Camera does not open**: allow browser camera access and close other apps using the camera
+  (Teams, Zoom, Camera). The OpenCV fallback button needs the camera to be free.
 - **"No person detected"**: use a well-lit, front-facing photo with both shoulders in frame.
+- **"Unsupported file type"**: upload a JPG, JPEG or PNG image.
 - **Shirt looks too big or small**: use the *Size* slider in the sidebar.
+- **First run fails to load the pose model**: connect to the internet once, or see the MediaPipe note above.

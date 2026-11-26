@@ -14,7 +14,7 @@ import streamlit as st
 from PIL import Image
 
 from modules import camera, garment, overlay, pose_detection
-
+ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
 st.set_page_config(page_title="VirtualFit AI", page_icon="👕", layout="wide")
 
 
@@ -41,14 +41,21 @@ def image_from_source(mode: str, counter: int):
     if mode == "Upload photo":
         uploaded = st.file_uploader(
             "Upload a front-facing photo (JPG, JPEG or PNG)",
-            type=["jpg", "jpeg", "png"], key=f"upload_{counter}")
+            key=f"upload_{counter}")          # no type=, so we show our own error
         if uploaded is None:
             return None
+
+        ext = uploaded.name.rsplit(".", 1)[-1].lower() if "." in uploaded.name else ""
+        if ext not in ALLOWED_EXTENSIONS:
+            st.error(f"Unsupported file type (.{ext or 'unknown'}). "
+                     "Please upload a JPG, JPEG or PNG image.")
+            st.stop()  # also hides the blue "Upload a photo..." box
+
         try:
             return camera.decode_image_bytes(uploaded.getvalue())
         except camera.ImageInputError as exc:
             st.error(str(exc))
-            return None
+            st.stop()
 
     # Webcam mode
     snap = st.camera_input("Take a photo (allow camera access in your browser)",

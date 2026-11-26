@@ -7,3 +7,4 @@ assets/models/
 output/*
 !output/.gitkeep
 .DS_Store
+.pytest_cache/
